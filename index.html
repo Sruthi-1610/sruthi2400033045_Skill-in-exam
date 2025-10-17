@@ -1,0 +1,89 @@
+import React, { useState } from "react";
+export default function SortableTable() {
+  
+  const initialData = [
+    { name: "Aisha Khan", department: "Engineering", salary: 85000 },
+    { name: "Rahul Verma", department: "Design", salary: 72000 },
+    { name: "Mira Patel", department: "HR", salary: 60000 },
+    { name: "Jon Doe", department: "Engineering", salary: 95000 },
+    { name: "Sara Lee", department: "Marketing", salary: 68000 },
+  ];
+
+  const [data, setData] = useState(initialData);
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
+
+  const sortBy = (key) => {
+    let direction = "asc";
+    if (sortConfig.key === key && sortConfig.direction === "asc") {
+      direction = "desc";
+    }
+    const sorted = [...data].sort((a, b) => {
+      const aVal = a[key];
+      const bVal = b[key];
+
+      if (typeof aVal === "number" && typeof bVal === "number") {
+        return direction === "asc" ? aVal - bVal : bVal - aVal;
+      }
+
+      
+      const cmp = String(aVal).localeCompare(String(bVal), undefined, { sensitivity: "base" });
+      return direction === "asc" ? cmp : -cmp;
+    });
+
+    setData(sorted);
+    setSortConfig({ key, direction });
+  };
+  const headerArrow = (key) => {
+    if (sortConfig.key !== key) return "";
+    return sortConfig.direction === "asc" ? " ▲" : " ▼";
+  };
+
+  return (
+    <div className="p-4 max-w-3xl mx-auto">
+      <h2 className="text-xl font-semibold mb-3">Employee Table (click headers to sort)</h2>
+
+      <div className="overflow-x-auto">
+        <table className="min-w-full border-collapse">
+          <thead>
+            <tr>
+              <th
+                onClick={() => sortBy("name")}
+                className="cursor-pointer border px-4 py-2 text-left select-none"
+              >
+                Name{headerArrow("name")}
+              </th>
+              <th
+                onClick={() => sortBy("department")}
+                className="cursor-pointer border px-4 py-2 text-left select-none"
+              >
+                Department{headerArrow("department")}
+              </th>
+              <th
+                onClick={() => sortBy("salary")}
+                className="cursor-pointer border px-4 py-2 text-right select-none"
+              >
+                Salary{headerArrow("salary")}
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {data.map((emp, idx) => (
+              <tr
+                key={idx}
+                className={
+                  // alternating row colors and hover effect
+                  border-t hover:bg-gray-100 ${idx % 2 === 0 ? "bg-white" : "bg-gray-50"}
+                }
+              >
+                <td className="px-4 py-2">{emp.name}</td>
+                <td className="px-4 py-2">{emp.department}</td>
+                <td className="px-4 py-2 text-right">{emp.salary.toLocaleString()}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
